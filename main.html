@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>pwsh notes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer="defer"></script>
+</head>
+<body>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div class="brand-text">pwsh<span>notes</span></div>
+      <button class="icon-btn" id="settingsBtn" title="AI settings" aria-label="AI settings" style="margin-left:auto;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <div>
+      <div class="nav-label">Filter</div>
+      <div class="tag-list" id="tagList"></div>
+    </div>
+    <div id="sidebar-footer">Saved locally to your account.<br><span id="aiStatusLine">Hover a command for an AI insight.</span></div>
+  </aside>
+
+  <main id="main">
+    <div id="topbar">
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search" type="text" placeholder="Search commands, tags, descriptions..." autocomplete="off">
+      </div>
+      <button class="btn btn-primary" id="newBtn">+ New command</button>
+    </div>
+
+    <div id="count-line"></div>
+    <div id="list"></div>
+
+    <div id="empty">
+      <div class="term"><span class="prompt-tag">PS C:\&gt;</span> <span class="cursor-blink"></span></div>
+      <p>No commands saved yet. Paste the one you'll forget next.</p>
+      <button class="btn btn-primary" id="emptyBtn">+ Add your first command</button>
+    </div>
+  </main>
+</div>
+
+<div id="modal-overlay">
+  <div id="modal">
+    <h2 id="modalTitle">New command</h2>
+    <div class="field">
+      <label for="fCommand">Command</label>
+      <textarea id="fCommand" placeholder="Get-ChildItem | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-1) }" autofocus></textarea>
+    </div>
+    <div id="moreToggle" class="more-toggle">+ Add a title, description or tags</div>
+    <div id="moreFields" style="display:none;">
+      <div class="field">
+        <label for="fTitle">Title <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+        <input id="fTitle" type="text" placeholder="e.g. List files modified today">
+      </div>
+      <div class="field">
+        <label for="fDesc">Description <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+        <input id="fDesc" type="text" placeholder="What this does, or when you'd use it">
+      </div>
+      <div class="field">
+        <label for="fTags">Tags <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+        <input id="fTags" type="text" placeholder="files, filesystem, date">
+        <div class="hint">Comma-separated.</div>
+      </div>
+    </div>
+    <div id="modal-actions">
+      <button class="btn" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn">Save command</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="settings-overlay">
+  <div id="modal" style="max-width: 460px;">
+    <h2>AI insight settings</h2>
+    <div class="field">
+      <label for="fApiKey">Gemini API key</label>
+      <input id="fApiKey" type="password" placeholder="AIza...">
+      <div class="hint">Stored only in your account, sent directly from your browser to Google — never through us. Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--accent);">aistudio.google.com/apikey</a>.</div>
+    </div>
+    <div class="field">
+      <label for="fModel">Model</label>
+      <input id="fModel" type="text" placeholder="gemini-flash-latest">
+      <div class="hint">Leave as-is unless Google renames or deprecates the default model.</div>
+    </div>
+    <div id="modal-actions">
+      <button class="btn" id="settingsCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="settingsSaveBtn">Save key</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
